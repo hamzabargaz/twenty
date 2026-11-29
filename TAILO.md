@@ -59,3 +59,37 @@ bash packages/twenty-utils/setup-dev-env.sh --reset     # wipe data, then re-run
   - The user's saved locale loads after `?locale=ar-SA` and switches the app back to English LTR. A Tailo RTL flip has to update the workspace member's locale or stop Twenty from re-applying it.
   - Most twenty-front styles use physical left/right properties, so expect spacing glitches in RTL.
 - **Open deals.** These are `opportunity` records whose `stage` is not `CUSTOMER` (stages: NEW, SCREENING, MEETING, PROPOSAL, CUSTOMER). Fetch them with `useFindManyRecords` / `useAggregateRecords`.
+
+## Tailo integration (#6)
+
+Twenty compiles the Tailo SDK from source. Clone `hamzajfr/tailo` next to this repo (`../tailo`), or point `TAILO_REPO` at another checkout:
+
+```sh
+TAILO_REPO=/path/to/tailo yarn start
+```
+
+`vite.config.ts` aliases `@tailo/react`, `@tailo/sdk-core` and `@tailo/spec` to that checkout's `src/`, and dedupes `react`, `react-dom` and `zod` so there is only one copy of each. `tsconfig.json` maps the same names for the typecheck. Those paths assume `../tailo`. Run `pnpm install` once in the tailo checkout.
+
+Until hamzajfr/tailo#56 merges, the tailo checkout must be on branch `4-react-slots`, because `<Slot>` and the registries live there.
+
+**What is wired up:**
+
+- **Provider.** `TailoDemoProvider` (`src/modules/tailo/components/`) wraps the workspace routes in `WorkspaceAppProviders.tsx`.
+- **Slots:**
+
+  | Slot | Default content | Where |
+  |---|---|---|
+  | `nav.sections` | opened records, getting started, favorites, workspace | `MainNavigationDrawerScrollableItems.tsx` (main tab only) |
+  | `records.header` | the record list header | `RecordIndexContainerGater.tsx` |
+  | `records.main` | the record table or board | `RecordIndexContainerGater.tsx` |
+
+- **Components** (`constants/TailoComponents.ts`): `NavOpenedRecords`, `NavGettingStarted`, `NavFavorites`, `NavWorkspace`, `RecordIndexHeader`, `RecordIndexTable` and `Callout` (`{ title?, text }`). `RecordIndexHeader` and `RecordIndexTable` only work in `records.*` slots. Anywhere else they throw, and the entry is skipped.
+- **Capabilities** (`constants/TailoCapabilities.ts`): `companies.count`, `people.count` and `opportunities.count` (`{ stage? }`), all built on `useFindManyRecords`.
+- **Widgets:** a stand-in `kpi` renderer. The real renderers come in #25.
+- **Locale.** A spec with `locale: "ar-SA"` switches Twenty's translations through `dynamicActivate`, and keeps them switched when Twenty re-applies the user's saved locale. Rolling back to a spec without a locale restores the user's own locale.
+
+**Demo panel** (bottom corner, signed-in pages only):
+
+- **Spec buttons.** "Sales home" and "Sales home, Arabic (RTL)" apply the hand-written specs in `constants/TailoDemoSpecs.ts`.
+- **History.** "Roll back" pops one version and "Host default" clears the history. The history is kept in `localStorage` (`tailo/demoHistory`) until the demo uses the API versions from #5.
+- **JSON editor.** Edit any spec and apply it. It is validated with `LayoutSpec`, and skipped entries are listed under the editor.

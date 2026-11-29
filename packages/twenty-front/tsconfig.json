@@ -22,7 +22,10 @@
     "outDir": "../../.cache/tsc",
     "paths": {
       "@/*": ["./src/modules/*"],
-      "~/*": ["./src/*"]
+      "~/*": ["./src/*"],
+      "@tailo/react": ["../../../tailo/packages/sdk-react/src/index.tsx"],
+      "@tailo/sdk-core": ["../../../tailo/packages/sdk-core/src/index.ts"],
+      "@tailo/spec": ["../../../tailo/packages/spec/src/index.ts"]
     },
     "types": ["node", "jest"],
     "plugins": [

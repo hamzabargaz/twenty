@@ -43,6 +43,7 @@ import { UserUiScaleProviderEffect } from '@/workspace-member/effect-components/
 import { WorkspaceAppPageFavicon } from '@/app/components/WorkspaceAppPageFavicon';
 import { UserContextProvider } from '@/users/components/UserContextProvider';
 import { WorkspaceProviderEffect } from '@/workspace/components/WorkspaceProviderEffect';
+import { TailoDemoProvider } from '@/tailo/components/TailoDemoProvider';
 
 export const WorkspaceAppProviders = () => {
   return (
@@ -83,7 +84,9 @@ export const WorkspaceAppProviders = () => {
                             >
                               <RecordCreationFormProvider>
                                 <RecordUpdateFormProvider>
-                                  <Outlet />
+                                  <TailoDemoProvider>
+                                    <Outlet />
+                                  </TailoDemoProvider>
                                   <GlobalFilePreviewModal />
                                   <CommandMenuConfirmationModalManager />
                                   <CommandRunner />
