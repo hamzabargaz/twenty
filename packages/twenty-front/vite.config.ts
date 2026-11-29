@@ -24,6 +24,18 @@ import {
 
 const EMOJIBASE_DATA_FILE_NAMES = ['data.json', 'messages.json'];
 
+// Tailo SDK packages are compiled from source, from a tailo checkout next to
+// this repo (override with TAILO_REPO). See TAILO.md at the repo root.
+const TAILO_REPO = path.resolve(
+  process.env.TAILO_REPO ?? path.resolve(__dirname, '../../../tailo'),
+);
+
+const TAILO_PACKAGE_ENTRIES = {
+  '@tailo/react': 'packages/sdk-react/src/index.tsx',
+  '@tailo/sdk-core': 'packages/sdk-core/src/index.ts',
+  '@tailo/spec': 'packages/spec/src/index.ts',
+};
+
 // The emoji picker fetches Emojibase data at runtime; serving it ourselves
 // keeps it working where its default CDN is unreachable
 const emojibaseDataPlugin = (): PluginOption => {
@@ -121,7 +133,7 @@ export default defineConfig(({ mode }) => {
             protocol: 'http',
           }),
       fs: {
-        allow: [searchForWorkspaceRoot(process.cwd())],
+        allow: [searchForWorkspaceRoot(process.cwd()), TAILO_REPO],
       },
     },
 
@@ -285,7 +297,13 @@ export default defineConfig(({ mode }) => {
     },
     resolve: {
       tsconfigPaths: true,
+      // Tailo sources import these too; one copy keeps hooks and schemas shared.
+      dedupe: ['react', 'react-dom', 'zod'],
       alias: [
+        ...Object.entries(TAILO_PACKAGE_ENTRIES).map(([name, entry]) => ({
+          find: new RegExp(`^${name}$`),
+          replacement: path.join(TAILO_REPO, entry),
+        })),
         // wyw-in-js 1.x resolves modules in its CSS evaluator via vite's
         // resolve.alias (not resolve.tsconfigPaths), so the `@/` and `~/`
         // tsconfig path aliases must be mirrored here.

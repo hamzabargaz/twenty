@@ -1,31 +1,16 @@
 import { GettingStartedOpenedSection } from '@/getting-started/components/GettingStartedOpenedSection';
 import { useActiveNavigationMenuTab } from '@/navigation-menu-item/display/hooks/useActiveNavigationMenuTab';
 import { NavigationDrawerOpenedSection } from '@/navigation-menu-item/display/sections/components/NavigationDrawerOpenedSection';
+import { MainNavigationDrawerFavoritesSection } from '@/navigation/components/MainNavigationDrawerFavoritesSection';
+import { MainNavigationDrawerWorkspaceSection } from '@/navigation/components/MainNavigationDrawerWorkspaceSection';
 import { NavigationDrawerWorkspaceSectionSkeletonLoader } from '@/object-metadata/components/NavigationDrawerWorkspaceSectionSkeletonLoader';
-import { useIsFeatureEnabled } from '@/workspace/hooks/useIsFeatureEnabled';
-import { FeatureFlagKey } from '~/generated-metadata/graphql';
 
 import { styled } from '@linaria/react';
+import { Slot } from '@tailo/react';
 import { lazy, Suspense } from 'react';
 import { isDefined } from 'twenty-shared/utils';
 
 import { themeCssVariables } from 'twenty-ui/theme';
-
-const FavoritesSectionDispatcher = lazy(() =>
-  import('@/navigation-menu-item/display/sections/favorites/components/FavoritesSectionDispatcher').then(
-    (module) => ({
-      default: module.FavoritesSectionDispatcher,
-    }),
-  ),
-);
-
-const WorkspaceSectionDispatcher = lazy(() =>
-  import('@/navigation-menu-item/display/sections/workspace/components/WorkspaceSectionDispatcher').then(
-    (module) => ({
-      default: module.WorkspaceSectionDispatcher,
-    }),
-  ),
-);
 
 const NavigationMenuTabContent = lazy(() =>
   import('@/navigation-menu-item/display/containers/components/NavigationMenuTabContent').then(
@@ -43,9 +28,6 @@ const StyledScrollableItemsContainer = styled.div`
 
 export const MainNavigationDrawerScrollableItems = () => {
   const activeNavigationMenuTab = useActiveNavigationMenuTab();
-  const isCustomizableSidebarEnabled = useIsFeatureEnabled(
-    FeatureFlagKey.IS_CUSTOMIZABLE_SIDEBAR_ENABLED,
-  );
 
   if (isDefined(activeNavigationMenuTab)) {
     return (
@@ -64,16 +46,12 @@ export const MainNavigationDrawerScrollableItems = () => {
 
   return (
     <StyledScrollableItemsContainer>
-      <NavigationDrawerOpenedSection />
-      <GettingStartedOpenedSection />
-      <Suspense fallback={<NavigationDrawerWorkspaceSectionSkeletonLoader />}>
-        {!isCustomizableSidebarEnabled && <FavoritesSectionDispatcher />}
-        {isCustomizableSidebarEnabled ? (
-          <NavigationMenuTabContent containerId={null} />
-        ) : (
-          <WorkspaceSectionDispatcher />
-        )}
-      </Suspense>
+      <Slot name="nav.sections">
+        <NavigationDrawerOpenedSection />
+        <GettingStartedOpenedSection />
+        <MainNavigationDrawerFavoritesSection />
+        <MainNavigationDrawerWorkspaceSection />
+      </Slot>
     </StyledScrollableItemsContainer>
   );
 };
