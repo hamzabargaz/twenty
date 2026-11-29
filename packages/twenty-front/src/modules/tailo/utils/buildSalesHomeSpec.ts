@@ -28,11 +28,16 @@ export const buildSalesHomeSpec = (texts: SalesHomeTexts) => ({
   },
   widgets: {
     'new-deals': {
-      type: 'kpi',
-      title: texts.newDealsTitle,
-      source: {
-        '@capability': 'opportunities.count',
-        args: { stage: 'NEW' },
+      components: [
+        {
+          id: 'root',
+          component: 'Kpi',
+          label: texts.newDealsTitle,
+          value: { '@path': '/count' },
+        },
+      ],
+      dataModel: {
+        count: { '@capability': 'opportunities.count', args: { stage: 'NEW' } },
       },
     },
   },

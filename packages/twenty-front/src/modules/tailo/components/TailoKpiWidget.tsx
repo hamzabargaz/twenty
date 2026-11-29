@@ -1,9 +1,9 @@
 import { useLingui } from '@lingui/react';
 import { styled } from '@linaria/react';
-import { type WidgetRendererProps } from '@tailo/react';
+import { type WidgetComponentProps } from '@tailo/react';
 import { themeCssVariables } from 'twenty-ui/theme';
 
-type TailoKpiWidgetProps = WidgetRendererProps;
+type TailoKpiWidgetProps = WidgetComponentProps;
 
 const StyledKpi = styled.div`
   align-items: baseline;
@@ -25,18 +25,19 @@ const StyledLabel = styled.span`
   font-size: ${themeCssVariables.font.size.sm};
 `;
 
-// Stand-in for the real KPI renderer (#25): one number with its title.
-export const TailoKpiWidget = ({ widget, data }: TailoKpiWidgetProps) => {
+// Stand-in for the real Kpi renderer (#25): one number with its label.
+export const TailoKpiWidget = ({ props }: TailoKpiWidgetProps) => {
   const { i18n } = useLingui();
   const value =
-    typeof data === 'number'
-      ? new Intl.NumberFormat(i18n.locale).format(data)
+    typeof props.value === 'number'
+      ? new Intl.NumberFormat(i18n.locale).format(props.value)
       : '–';
+  const label = typeof props.label === 'string' ? props.label : undefined;
 
   return (
     <StyledKpi>
       <StyledValue>{value}</StyledValue>
-      {widget.title && <StyledLabel>{widget.title}</StyledLabel>}
+      {label && <StyledLabel>{label}</StyledLabel>}
     </StyledKpi>
   );
 };

@@ -70,7 +70,7 @@ TAILO_REPO=/path/to/tailo yarn start
 
 `vite.config.ts` aliases `@tailo/react`, `@tailo/sdk-core` and `@tailo/spec` to that checkout's `src/`, and dedupes `react`, `react-dom` and `zod` so there is only one copy of each. `tsconfig.json` maps the same names for the typecheck. Those paths assume `../tailo`. Run `pnpm install` once in the tailo checkout.
 
-The tailo checkout's `main` has everything the demo needs (`<Slot>` and the registries landed in hamzajfr/tailo#56).
+The demo uses the A2UI widget shape from hamzajfr/tailo#58. Until that is merged, check out `3-a2ui-widgets` in the tailo checkout.
 
 **What is wired up:**
 
@@ -85,7 +85,7 @@ The tailo checkout's `main` has everything the demo needs (`<Slot>` and the regi
 
 - **Components** (`constants/TailoComponents.ts`): `NavOpenedRecords`, `NavGettingStarted`, `NavFavorites`, `NavWorkspace`, `RecordIndexHeader`, `RecordIndexTable` and `Callout` (`{ title?, text }`). `RecordIndexHeader` and `RecordIndexTable` only work in `records.*` slots. Anywhere else they throw, and the entry is skipped.
 - **Capabilities** (`constants/TailoCapabilities.ts`): `companies.count`, `people.count` and `opportunities.count` (`{ stage? }`), all built on `useFindManyRecords`.
-- **Widgets:** a stand-in `kpi` renderer. The real renderers come in #25.
+- **Widgets** are A2UI surfaces (see the tailo README). `@tailo/react` renders `Column`, `Row` and `Text`. `TailoKpiWidget` is a stand-in `Kpi` renderer, and the real renderers come in #25.
 - **Locale.** A spec with `locale: "ar-SA"` switches Twenty's translations through `dynamicActivate`, and keeps them switched when Twenty re-applies the user's saved locale. Rolling back to a spec without a locale restores the user's own locale.
 
 **Demo panel** (bottom corner, signed-in pages only):
