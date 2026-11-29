@@ -70,7 +70,7 @@ TAILO_REPO=/path/to/tailo yarn start
 
 `vite.config.ts` aliases `@tailo/react`, `@tailo/sdk-core` and `@tailo/spec` to that checkout's `src/`, and dedupes `react`, `react-dom` and `zod` so there is only one copy of each. `tsconfig.json` maps the same names for the typecheck. Those paths assume `../tailo`. Run `pnpm install` once in the tailo checkout.
 
-Until hamzajfr/tailo#56 merges, the tailo checkout must be on branch `4-react-slots`, because `<Slot>` and the registries live there.
+The tailo checkout's `main` has everything the demo needs (`<Slot>` and the registries landed in hamzajfr/tailo#56).
 
 **What is wired up:**
 
